@@ -1,0 +1,295 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Advanced Profit Calculator</title>
+
+<style>
+:root{
+  --bg1:#020617;
+  --bg2:#020b1a;
+  --card:rgba(255,255,255,.06);
+  --glass:rgba(255,255,255,.08);
+  --border:rgba(255,255,255,.12);
+  --text:#e5edff;
+  --muted:#94a3b8;
+  --accent:#7c3aed;
+  --green:#22c55e;
+  --blue:#38bdf8;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(1200px 600px at top,#020b2a,var(--bg1)),
+             linear-gradient(180deg,var(--bg1),var(--bg2));
+  font-family:Inter,system-ui,Segoe UI;
+  color:var(--text);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+}
+
+.container{max-width:980px;width:100%}
+
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
+  backdrop-filter:blur(14px);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:26px;
+  box-shadow:0 30px 80px rgba(0,0,0,.6);
+}
+
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  margin-bottom:20px;
+  flex-wrap:wrap;
+}
+
+.header h1{
+  font-size:22px;
+  margin:0;
+}
+
+.badge{
+  background:rgba(124,58,237,.15);
+  color:#c4b5fd;
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:12px;
+}
+
+.subtitle{
+  color:var(--muted);
+  font-size:14px;
+  margin-bottom:22px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+}
+
+.field{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:14px;
+}
+
+label{
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+
+input,select{
+  width:100%;
+  background:transparent;
+  border:none;
+  outline:none;
+  color:var(--text);
+  font-size:16px;
+}
+
+input::placeholder{color:#64748b}
+
+.actions{
+  display:flex;
+  gap:12px;
+  margin-top:18px;
+  flex-wrap:wrap;
+}
+
+button{
+  border:none;
+  cursor:pointer;
+  font-weight:600;
+  border-radius:12px;
+  padding:12px 18px;
+  transition:.25s ease;
+}
+
+.btn-primary{
+  background:linear-gradient(135deg,#7c3aed,#5b21b6);
+  color:white;
+}
+
+.btn-primary:hover{opacity:.9}
+
+.btn-secondary{
+  background:rgba(56,189,248,.18);
+  color:#bae6fd;
+}
+
+.results{
+  margin-top:26px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+}
+
+.result-card{
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:16px;
+}
+
+.result-card span{
+  font-size:12px;
+  color:var(--muted);
+}
+
+.result-card h3{
+  margin:6px 0 0;
+  font-size:20px;
+}
+
+.green{color:var(--green)}
+.blue{color:var(--blue)}
+
+.footer-note{
+  margin-top:18px;
+  font-size:12px;
+  color:var(--muted);
+  text-align:center;
+}
+
+@media(max-width:900px){
+  .grid,.results{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div class="card">
+
+    <div class="header">
+      <h1>📈 Advanced Profit Calculator</h1>
+      <div class="badge">Trading Edition</div>
+    </div>
+
+    <div class="subtitle">
+      Calculate profit, compounding growth, risk per trade and long-term income with a clean professional UI.
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label>Initial Capital ($)</label>
+        <input id="capital" type="number" value="5000">
+      </div>
+      <div class="field">
+        <label>Daily Profit (%)</label>
+        <input id="percent" type="number" value="2">
+      </div>
+      <div class="field">
+        <label>Number of Days</label>
+        <input id="days" type="number" value="10">
+      </div>
+      <div class="field">
+        <label>Risk per Trade (%)</label>
+        <input id="risk" type="number" value="1">
+      </div>
+      <div class="field">
+        <label>Trading Days / Month</label>
+        <input id="dpm" type="number" value="22">
+      </div>
+      <div class="field">
+        <label>Profit Mode</label>
+        <select id="mode">
+          <option value="simple">Simple</option>
+          <option value="compound">Compound</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" onclick="calculate()">Calculate</button>
+      <button class="btn-secondary" onclick="copyCSV()">Copy CSV</button>
+    </div>
+
+    <div class="results" id="results"></div>
+
+    <div class="footer-note">
+      ⚠️ Calculations are estimates. Trading involves risk.
+    </div>
+
+  </div>
+</div>
+
+<script>
+function calculate(){
+  const capital=+capitalEl.value;
+  const percent=+percentEl.value/100;
+  const days=+daysEl.value;
+  const risk=+riskEl.value/100;
+  const dpm=+dpmEl.value;
+  const mode=modeEl.value;
+
+  let final=capital;
+  if(mode==='compound'){
+    for(let i=0;i<days;i++) final+=final*percent;
+  }else{
+    final=capital+(capital*percent*days);
+  }
+
+  const profit=final-capital;
+  const daily=profit/days;
+  const monthly=daily*dpm;
+  const yearly=monthly*12;
+  const riskAmt=capital*risk;
+
+  results.innerHTML=`
+    <div class="result-card">
+      <span>Final Amount</span>
+      <h3 class="green">$${final.toFixed(2)}</h3>
+    </div>
+    <div class="result-card">
+      <span>Total Profit</span>
+      <h3 class="green">$${profit.toFixed(2)}</h3>
+    </div>
+    <div class="result-card">
+      <span>Daily Profit</span>
+      <h3>$${daily.toFixed(2)}</h3>
+    </div>
+    <div class="result-card">
+      <span>Monthly Projection</span>
+      <h3 class="blue">$${monthly.toFixed(2)}</h3>
+    </div>
+    <div class="result-card">
+      <span>Yearly Projection</span>
+      <h3 class="blue">$${yearly.toFixed(2)}</h3>
+    </div>
+    <div class="result-card">
+      <span>Risk per Trade</span>
+      <h3>$${riskAmt.toFixed(2)}</h3>
+    </div>
+  `;
+}
+
+function copyCSV(){
+  const rows=[["Metric","Value"]];
+  document.querySelectorAll(".result-card").forEach(c=>{
+    rows.push([c.querySelector("span").innerText,c.querySelector("h3").innerText]);
+  });
+  navigator.clipboard.writeText(rows.map(r=>r.join(",")).join("\n"));
+}
+
+const capitalEl=capital,percentEl=percent,daysEl=days,riskEl=risk,dpmEl=dpm,modeEl=mode;
+calculate();
+</script>
+</body>
+</html>
